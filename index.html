@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibrações e Oscilações — Oscilador Harmônico e Oscilador Amortecido</title>
+<style>
+  :root{
+    --navy:#143d59; --blue:#1f5f8b; --teal:#178a8c; --amber:#d98324;
+    --red:#c1452f; --purple:#6d5896; --ink:#1f2733; --muted:#5d6b7a;
+    --line:#d8e1ea; --bg:#eef2f7; --card:#ffffff; --fbg:#eef5fb;
+    --good:#2a9d6f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .math{font-family:"Cambria Math","Latin Modern Math",Cambria,Georgia,"Times New Roman",serif;}
+
+  /* ---------- estrutura de slides ---------- */
+  .slide{
+    display:none; min-height:100vh; width:100%;
+    padding:22px 44px 28px; background:var(--bg);
+  }
+  .slide.active{display:flex;}
+  .slide-inner{
+    margin:auto; width:100%; max-width:980px;
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 12px 32px rgba(20,61,89,.08); padding:22px 38px 24px;
+  }
+  .kicker{
+    display:inline-block; font-size:.74rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--teal); font-weight:700; border:1px solid var(--teal);
+    border-radius:999px; padding:2px 11px; margin-bottom:8px;
+  }
+  h1{font-size:1.62rem; line-height:1.16; margin:.05em 0 .4em; color:var(--navy);}
+  h2{font-size:1.05rem; color:var(--blue); margin:.7em 0 .3em;}
+  p{margin:.42em 0;}
+  ul,ol{margin:.35em 0 .45em; padding-left:1.25em;}
+  li{margin:.25em 0;}
+  strong{color:var(--navy);}
+  .lead{font-size:1.04rem; color:#36424f; margin:.2em 0 .5em;}
+  .small{font-size:.86rem;} .muted{color:var(--muted);}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:center;}
+  .two.tight{grid-template-columns:1.05fr .95fr;}
+  .two.top{align-items:start;}
+  @media (max-width:820px){ .two{grid-template-columns:1fr;} }
+
+  /* ---------- roteiro/roadmap dentro do card ---------- */
+  .roadmap{display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:-2px 0 12px;}
+  .roadmap span{font-size:.66rem; color:var(--muted); background:#f1f5f9; border:1px solid var(--line);
+    padding:3px 9px; border-radius:999px; white-space:nowrap; letter-spacing:.01em;}
+  .roadmap span.on{background:var(--navy); color:#fff; border-color:var(--navy); font-weight:700;}
+  .roadmap i{color:#aab6c2; font-style:normal; font-size:.7rem;}
+
+  /* ---------- caixas de fórmula ---------- */
+  .formula{
+    position:relative; background:var(--fbg); border:1px solid #d4e3f2;
+    border-left:5px solid var(--blue); border-radius:10px;
+    padding:11px 16px; margin:11px 0; font-size:1.2rem; text-align:center; color:#11324a;
+  }
+  .formula.key{border-left-color:var(--amber); background:#fbf3e8; border-color:#f0dcc0;}
+  .formula.sm{font-size:1.02rem; padding:8px 13px; margin:8px 0;}
+  .formula .eqn{position:absolute; right:11px; bottom:5px; font-size:.68rem; color:var(--muted); font-weight:600;}
+  .formula .note{display:block; font-size:.78rem; color:var(--muted); margin-top:4px;}
+  .where{font-size:.88rem; color:#3a4754; background:#f6f9fc; border:1px solid var(--line);
+    border-radius:8px; padding:9px 13px; margin:10px 0;}
+  .where b{color:var(--navy);}
+
+  /* revelação progressiva (passo a passo) */
+  .formula.step{opacity:0; transform:translateY(5px); transition:opacity .22s ease, transform .22s ease;}
+  .formula.step.on{opacity:1; transform:none;}
+  .formula.step[data-n]::before{content:attr(data-n); position:absolute; left:-12px; top:-12px;
+    width:25px; height:25px; background:var(--blue); color:#fff; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:.76rem; font-weight:700;
+    box-shadow:0 2px 6px rgba(20,61,89,.25);}
+
+  /* frações e raízes em CSS puro */
+  .frac{display:inline-flex; flex-direction:column; text-align:center; vertical-align:middle;
+    margin:0 .18em; font-size:.95em;}
+  .frac>.num{border-bottom:1.6px solid currentColor; padding:0 .4em 1px;}
+  .frac>.den{padding:1px .4em 0;}
+  .sqrt{display:inline-flex; align-items:flex-start; vertical-align:middle;}
+  .sqrt::before{content:"\221A"; margin-right:1px; transform:scaleY(1.25); transform-origin:bottom;}
+  .sqrt>.rad{border-top:1.6px solid currentColor; padding:2px .3em 0;}
+
+  /* notação de ponto: velocidade (1 ponto) e aceleração (2 pontos) */
+  .vel,.acc{position:relative; display:inline-block;}
+  .vel::after,.acc::after{position:absolute; left:0; width:100%; text-align:center;
+    font-style:normal; font-weight:900; line-height:1; pointer-events:none;}
+  .vel::after{content:"\B7"; top:-.62em; font-size:1.3em;}
+  .acc::after{content:"\A8"; top:-.34em; font-size:1.05em;}
+
+  /* destaques coloridos para os casos */
+  .pill{display:inline-block; padding:2px 10px; border-radius:999px; font-weight:700; font-size:.9rem; color:#fff;}
+  .pill.sub{background:var(--teal);} .pill.cri{background:var(--amber);} .pill.sup{background:var(--purple);}
+  .pill.nd{background:var(--blue);}
+
+  /* tabela */
+  table{border-collapse:collapse; width:100%; margin:10px 0; font-size:.9rem;}
+  th,td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top;}
+  thead th{background:var(--navy); color:#fff; font-weight:600;}
+  tbody tr:nth-child(even){background:#f6f9fc;}
+  td .yes{color:var(--good); font-weight:700;} td .no{color:var(--red); font-weight:700;}
+  table.sym td:first-child{width:34%; white-space:nowrap;}
+
+  /* SVG */
+  figure{margin:4px 0; text-align:center;}
+  svg{max-width:100%; height:auto;}
+  figcaption{font-size:.8rem; color:var(--muted); margin-top:4px;}
+  .legend{display:flex; flex-wrap:wrap; gap:6px 16px; justify-content:center; font-size:.82rem; margin-top:6px;}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend i{width:18px; height:4px; border-radius:2px; display:inline-block;}
+
+  /* sumário */
+  ol.sumario{counter-reset:item; list-style:none; padding-left:0; margin-top:10px;}
+  ol.sumario>li{counter-increment:item; position:relative; padding:7px 0 7px 50px;
+    border-bottom:1px solid var(--line); font-size:1rem;}
+  ol.sumario>li:last-child{border-bottom:none;}
+  ol.sumario>li::before{content:counter(item); position:absolute; left:0; top:5px; width:32px; height:32px;
+    background:var(--teal); color:#fff; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; font-weight:700; font-size:.95rem;}
+
+  /* capa */
+  .cover{display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;
+    background:linear-gradient(135deg,#143d59 0%,#1f5f8b 60%,#178a8c 100%); color:#fff; border:none;}
+  .cover h1{color:#fff; font-size:2.6rem; margin:.1em 0 .15em;}
+  .cover .sub{font-size:1.2rem; color:#dcebf3; margin-bottom:1.1em;}
+  .cover .meta{font-size:1rem; color:#eaf3f8; line-height:1.85; margin-top:.8em;}
+  .cover .src{margin-top:1.3em; font-size:.88rem; color:#bcd6e6;}
+  .cover .badge{font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; border:1px solid #6fb0c9;
+    color:#cfe6f1; border-radius:999px; padding:4px 14px;}
+
+  /* HUD / progresso */
+  .progress{position:fixed; top:0; left:0; right:0; height:5px; background:#d7e2ec; z-index:50;}
+  .progress>i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--teal),var(--blue)); transition:width .25s ease;}
+  .hud{position:fixed; right:18px; bottom:14px; z-index:50; display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:999px; padding:5px 8px;
+    box-shadow:0 6px 18px rgba(20,61,89,.14);}
+  .hud button{border:none; background:var(--navy); color:#fff; width:34px; height:34px; border-radius:50%;
+    font-size:1.2rem; cursor:pointer; line-height:1;}
+  .hud button:hover{background:var(--blue);}
+  .hud #counter{font-size:.9rem; font-weight:700; color:var(--navy); min-width:54px; text-align:center;}
+  .kbd-hint{position:fixed; left:16px; bottom:14px; z-index:50; font-size:.74rem; color:var(--muted);
+    background:rgba(255,255,255,.86); border:1px solid var(--line); border-radius:8px; padding:5px 10px; max-width:46vw;}
+  kbd{background:#eef2f7; border:1px solid #c8d3df; border-bottom-width:2px; border-radius:5px; padding:0 5px; font-size:.76rem;}
+
+  /* ---------- impressão ---------- */
+  @media print{
+    @page{ size:A4 landscape; margin:11mm; }
+    body{background:#fff;}
+    .progress,.hud,.kbd-hint,.roadmap{display:none !important;}
+    .slide{display:block !important; min-height:auto; padding:0; page-break-after:always; break-after:page;}
+    .slide:last-child{page-break-after:auto;}
+    .slide-inner{box-shadow:none; border:1px solid #ccc; max-width:none; padding:14px 22px;}
+    .cover{color:#fff;}
+    .formula{font-size:1rem; padding:7px 12px; margin:8px 0;}
+    .formula.step{opacity:1 !important; transform:none !important;}
+    .formula, figure, table, .where, .two > div{break-inside:avoid;}
+    p{margin:.38em 0;} ul,ol{margin:.3em 0;}
+  }
+</style>
+</head>
+<body>
+<div class="progress"><i id="bar"></i></div>
+
+<main class="deck" id="deck">
+
+  <!-- 1. CAPA -->
+  <section class="slide active">
+    <div class="slide-inner cover">
+      <span class="badge">Seminário de Mecânica Geral · Vibrações</span>
+      <h1>Vibrações e Oscilações</h1>
+      <div class="sub">Oscilador Harmônico e Oscilador Amortecido</div>
+      <div class="meta">
+        <strong style="color:#fff">Nome:</strong> Pedro Vinicius Marçal Naves Queiroz<br>
+        <strong style="color:#fff">Disciplina:</strong> Mecânica Geral (39A) &nbsp;·&nbsp;
+        <strong style="color:#fff">Professor:</strong> José Romão Franca<br>
+        <strong style="color:#fff">Data de apresentação:</strong> 1 de julho de 2026
+      </div>
+      <div class="src">Baseado em HIBBELER, R. C. <em>Dinâmica</em> — Capítulo 22: “Vibrações”.</div>
+    </div>
+  </section>
+
+  <!-- 2. SUMÁRIO -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">Sumário</span>
+      <h1>Sumário</h1>
+      <p class="lead">Roteiro do seminário — tudo é construído a partir da 2ª Lei de Newton.</p>
+      <ol class="sumario">
+        <li><strong>Conceito de vibração</strong> — equilíbrio, força restauradora, período e frequência.</li>
+        <li><strong>Oscilador sem amortecimento</strong> — modelo, 2ª Lei de Newton, equação e solução.</li>
+        <li><strong>Oscilador amortecido</strong> — amortecimento viscoso e forma padrão.</li>
+        <li><strong>Os três casos</strong> — subamortecido, crítico e superamortecido.</li>
+        <li><strong>Comparação e aplicação real</strong> — amortecedores de carros e motos.</li>
+      </ol>
+      <div class="where">Vamos <b>mostrar e interpretar</b> as soluções das equações diferenciais — sem fazer a dedução completa.</div>
+    </div>
+  </section>
+
+  <!-- 3. IDEIA FÍSICA -->
+  <section class="slide" data-section="conceito">
+    <div class="slide-inner">
+      <span class="kicker">Conceito</span>
+      <h1>O que é uma vibração?</h1>
+      <p class="lead">É o <strong>movimento periódico</strong> de um corpo em torno de uma <strong>posição de equilíbrio</strong>, mantido por uma <strong>força restauradora</strong>.</p>
+      <div class="two">
+        <div>
+          <ul>
+            <li><strong>Equilíbrio:</strong> onde a força resultante é nula.</li>
+            <li><strong>Força restauradora:</strong> sempre aponta de volta ao equilíbrio — é ela que gera a oscilação.</li>
+            <li><strong>Amplitude:</strong> deslocamento máximo.</li>
+          </ul>
+        </div>
+        <div>
+          <ul>
+            <li><strong>Deslocamento <span class="math">x(t)</span>:</strong> afastamento do equilíbrio.</li>
+            <li><strong>Período <span class="math">T</span>:</strong> tempo de um ciclo.</li>
+            <li><strong>Frequência <span class="math">f</span>:</strong> ciclos por segundo (Hz), <span class="math">f = 1/T</span>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="where">Focamos na vibração <b>livre</b> (mantida pela própria mola), primeiro <b>sem</b> e depois <b>com</b> amortecimento.</div>
+    </div>
+  </section>
+
+  <!-- 4. TABELA DE SÍMBOLOS -->
+  <section class="slide" data-section="conceito">
+    <div class="slide-inner">
+      <span class="kicker">Referência</span>
+      <h1>Tabela de símbolos</h1>
+      <p class="lead">Os símbolos usados ao longo do seminário.</p>
+      <div class="two top">
+        <div>
+          <table class="sym">
+            <thead><tr><th>Símbolo</th><th>Significado</th></tr></thead>
+            <tbody>
+              <tr><td class="math">m</td><td>massa do bloco</td></tr>
+              <tr><td class="math">k</td><td>constante elástica da mola</td></tr>
+              <tr><td class="math">c</td><td>coef. de amortecimento viscoso</td></tr>
+              <tr><td class="math">x(t)</td><td>deslocamento (do equilíbrio)</td></tr>
+              <tr><td class="math"><span class="vel">x</span>(t)</td><td>velocidade (<span class="math">dx/dt</span>)</td></tr>
+              <tr><td class="math"><span class="acc">x</span>(t)</td><td>aceleração (<span class="math">d²x/dt²</span>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <table class="sym">
+            <thead><tr><th>Símbolo</th><th>Significado</th></tr></thead>
+            <tbody>
+              <tr><td class="math">ω<sub>n</sub></td><td>frequência angular natural</td></tr>
+              <tr><td class="math">ω<sub>d</sub></td><td>frequência angular amortecida</td></tr>
+              <tr><td class="math">c<sub>c</sub></td><td>amortecimento crítico</td></tr>
+              <tr><td class="math">ζ</td><td>razão de amortecimento</td></tr>
+              <tr><td class="math">T</td><td>período</td></tr>
+              <tr><td class="math">f</td><td>frequência (Hz)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="where">Notação de Newton: o <b>ponto</b> indica derivada no tempo. Um ponto = velocidade (<span class="math"><span class="vel">x</span></span>); dois pontos = aceleração (<span class="math"><span class="acc">x</span></span>).</div>
+    </div>
+  </section>
+
+  <!-- 5. MODELO MASSA-MOLA -->
+  <section class="slide" data-section="sem">
+    <div class="slide-inner">
+      <span class="kicker">Oscilador sem amortecimento</span>
+      <h1>O modelo massa-mola</h1>
+      <div class="two tight">
+        <div>
+          <figure>
+            <svg viewBox="0 0 460 200" role="img" aria-label="Bloco preso a uma mola sobre superfície lisa">
+              <line x1="30" y1="55" x2="30" y2="172" stroke="#33414f" stroke-width="3"/>
+              <g stroke="#9aa7b3" stroke-width="2">
+                <line x1="30" y1="58" x2="20" y2="68"/><line x1="30" y1="70" x2="20" y2="80"/>
+                <line x1="30" y1="82" x2="20" y2="92"/><line x1="30" y1="94" x2="20" y2="104"/>
+                <line x1="30" y1="106" x2="20" y2="116"/><line x1="30" y1="118" x2="20" y2="128"/>
+                <line x1="30" y1="130" x2="20" y2="140"/><line x1="30" y1="142" x2="20" y2="152"/>
+                <line x1="30" y1="154" x2="20" y2="164"/>
+              </g>
+              <line x1="30" y1="172" x2="445" y2="172" stroke="#33414f" stroke-width="3"/>
+              <g stroke="#9aa7b3" stroke-width="2">
+                <line x1="44" y1="172" x2="34" y2="184"/><line x1="64" y1="172" x2="54" y2="184"/>
+                <line x1="84" y1="172" x2="74" y2="184"/><line x1="104" y1="172" x2="94" y2="184"/>
+                <line x1="124" y1="172" x2="114" y2="184"/><line x1="144" y1="172" x2="134" y2="184"/>
+                <line x1="164" y1="172" x2="154" y2="184"/><line x1="184" y1="172" x2="174" y2="184"/>
+                <line x1="204" y1="172" x2="194" y2="184"/><line x1="224" y1="172" x2="214" y2="184"/>
+                <line x1="244" y1="172" x2="234" y2="184"/><line x1="264" y1="172" x2="254" y2="184"/>
+                <line x1="284" y1="172" x2="274" y2="184"/><line x1="304" y1="172" x2="294" y2="184"/>
+                <line x1="324" y1="172" x2="314" y2="184"/><line x1="344" y1="172" x2="334" y2="184"/>
+                <line x1="364" y1="172" x2="354" y2="184"/><line x1="384" y1="172" x2="374" y2="184"/>
+                <line x1="404" y1="172" x2="394" y2="184"/><line x1="424" y1="172" x2="414" y2="184"/>
+              </g>
+              <path d="M30 120 H58 l8 -16 l16 32 l16 -32 l16 32 l16 -32 l16 32 l8 -16 H190"
+                    fill="none" stroke="var(--navy)" stroke-width="2.4"/>
+              <text x="108" y="92" class="math" font-size="18" fill="var(--navy)" font-style="italic">k</text>
+              <line x1="232" y1="56" x2="232" y2="172" stroke="#c1452f" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <rect x="190" y="90" width="84" height="60" rx="4" fill="#cfe0ee" stroke="var(--blue)" stroke-width="2.2"/>
+              <text x="232" y="126" text-anchor="middle" class="math" font-size="22" fill="var(--navy)" font-style="italic">m</text>
+              <text x="232" y="48" text-anchor="middle" font-size="11" fill="#c1452f">equilíbrio</text>
+              <line x1="232" y1="74" x2="330" y2="74" stroke="#c1452f" stroke-width="1.8"/>
+              <polygon points="330,74 322,70 322,78" fill="#c1452f"/>
+              <text x="300" y="68" class="math" font-size="18" fill="#c1452f" font-style="italic">x</text>
+              <text x="356" y="78" font-size="11" fill="#c1452f">(+)</text>
+            </svg>
+            <figcaption>Bloco <span class="math">m</span> + mola <span class="math">k</span> em superfície lisa (sem atrito). <span class="math">x</span> medido do equilíbrio.</figcaption>
+          </figure>
+        </div>
+        <div>
+          <ul>
+            <li><span class="math"><strong>m</strong></span> — massa (kg) &nbsp;·&nbsp; <span class="math"><strong>k</strong></span> — rigidez (N/m).</li>
+            <li><span class="math"><strong>x(t)</strong></span> — deslocamento do equilíbrio (m).</li>
+          </ul>
+          <p>Pela <strong>Lei de Hooke</strong>, com <span class="math">+x</span> à direita, a força da mola aponta no <strong>sentido oposto</strong> ao deslocamento:</p>
+          <div class="formula key math">F<sub>s</sub> = &minus;k x</div>
+          <p class="small muted">O sinal negativo é o essencial: a mola é uma <strong>força restauradora</strong> — sempre puxa o bloco de volta ao equilíbrio.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. NEWTON (não amortecido) — revelação progressiva -->
+  <section class="slide" data-section="sem">
+    <div class="slide-inner">
+      <span class="kicker">2ª Lei de Newton</span>
+      <h1>Montando a equação de movimento</h1>
+      <div class="two tight top">
+        <div>
+          <figure>
+            <svg viewBox="0 0 300 215" role="img" aria-label="Diagrama de corpo livre do bloco">
+              <rect x="105" y="83" width="90" height="60" rx="4" fill="#cfe0ee" stroke="var(--blue)" stroke-width="2.2"/>
+              <text x="150" y="119" text-anchor="middle" class="math" font-size="22" fill="var(--navy)" font-style="italic">m</text>
+              <line x1="150" y1="143" x2="150" y2="195" stroke="#33414f" stroke-width="2.2"/>
+              <polygon points="150,199 145,189 155,189" fill="#33414f"/>
+              <text x="158" y="187" class="math" font-size="14" fill="#33414f" font-style="italic">W = m g</text>
+              <line x1="150" y1="83" x2="150" y2="33" stroke="#33414f" stroke-width="2.2"/>
+              <polygon points="150,29 145,39 155,39" fill="#33414f"/>
+              <text x="158" y="39" class="math" font-size="14" fill="#33414f" font-style="italic">N</text>
+              <line x1="105" y1="103" x2="40" y2="103" stroke="#c1452f" stroke-width="2.6"/>
+              <polygon points="36,103 46,98 46,108" fill="#c1452f"/>
+              <text x="34" y="91" class="math" font-size="14" fill="#c1452f" font-style="italic">F<tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> = &#8722;k x</tspan></text>
+              <line x1="210" y1="58" x2="262" y2="58" stroke="#2a9d6f" stroke-width="1.8"/>
+              <polygon points="262,58 254,54 254,62" fill="#2a9d6f"/>
+              <text x="228" y="52" class="math" font-size="13" fill="#2a9d6f" font-style="italic">+x</text>
+            </svg>
+            <figcaption>DCL: na vertical, <span class="math">N</span> e <span class="math">W</span> se cancelam; na horizontal, só a mola (<span class="math">F<sub>s</sub> = &minus;kx</span>, negativa quando <span class="math">x&gt;0</span>).</figcaption>
+          </figure>
+        </div>
+        <div>
+          <p class="small">Aplicamos <span class="math">&Sigma;F<sub>x</sub> = m<span class="acc">x</span></span> e seguimos passo a passo (use <kbd>&rarr;</kbd>):</p>
+          <div class="formula step math" data-n="1">&Sigma;F<sub>x</sub> = m <span class="acc">x</span></div>
+          <div class="formula step math" data-n="2">&minus;k x = m <span class="acc">x</span></div>
+          <div class="formula step key math" data-n="3">m <span class="acc">x</span> + k x = 0 <span class="eqn">Eq. 22.1*</span></div>
+          <div class="formula step key math" data-n="4"><span class="acc">x</span> + ω<sub>n</sub><sup>2</sup> x = 0 <span class="note">com ω<sub>n</sub> = <span class="sqrt"><span class="rad">k/m</span></span></span></div>
+        </div>
+      </div>
+      <div class="where">É uma <b>EDO de 2ª ordem, linear, homogênea</b> e de coeficientes constantes. A aceleração é proporcional ao deslocamento e de sinal oposto — a marca do <b>movimento harmônico simples</b>.</div>
+    </div>
+  </section>
+
+  <!-- 7. FREQUÊNCIA NATURAL, PERÍODO E FREQUÊNCIA -->
+  <section class="slide" data-section="sem">
+    <div class="slide-inner">
+      <span class="kicker">Forma padrão</span>
+      <h1>Frequência natural, período e frequência</h1>
+      <div class="two">
+        <div>
+          <p>A <strong>frequência natural angular</strong> (unidade <strong>rad/s</strong>):</p>
+          <div class="formula key math">ω<sub>n</sub> = <span class="sqrt"><span class="rad"><span class="frac"><span class="num">k</span><span class="den">m</span></span></span></span> <span class="eqn">Eq. 22.2*</span></div>
+          <div class="where">Depende <b>só do sistema</b>: mola mais rígida (<span class="math">k</span>↑) oscila mais rápido; massa maior (<span class="math">m</span>↑) oscila mais devagar. Não depende da amplitude.</div>
+        </div>
+        <div>
+          <p>O <strong>período</strong> (tempo de um ciclo) e a <strong>frequência</strong>:</p>
+          <div class="formula math">T = <span class="frac"><span class="num">2π</span><span class="den">ω<sub>n</sub></span></span> = 2π <span class="sqrt"><span class="rad"><span class="frac"><span class="num">m</span><span class="den">k</span></span></span></span> <span class="eqn">Eq. 22.12/13*</span></div>
+          <div class="formula math">f = <span class="frac"><span class="num">1</span><span class="den">T</span></span> = <span class="frac"><span class="num">ω<sub>n</sub></span><span class="den">2π</span></span> <span class="eqn">Eq. 22.14*</span></div>
+          <p class="small muted"><span class="math">T</span> e <span class="math">f</span> <b>não dependem da amplitude</b> (1 Hz = 1 ciclo/s).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. SOLUÇÃO GERAL -->
+  <section class="slide" data-section="sem">
+    <div class="slide-inner">
+      <span class="kicker">Solução</span>
+      <h1>Solução geral do oscilador harmônico</h1>
+      <p class="small">Não vamos derivar — apenas reconhecer a forma da solução de <span class="math"><span class="acc">x</span> + ω<sub>n</sub><sup>2</sup>x = 0</span>. Três formas <strong>equivalentes</strong>:</p>
+      <div class="two">
+        <div>
+          <h2>1) Seno e cosseno</h2>
+          <div class="formula sm math">x(t) = C<sub>1</sub> cos(ω<sub>n</sub>t) + C<sub>2</sub> sen(ω<sub>n</sub>t) <span class="eqn">Eq. 22.3*</span></div>
+          <h2>2) Amplitude e fase</h2>
+          <div class="formula sm math">x(t) = A cos(ω<sub>n</sub>t &minus; φ)</div>
+          <p class="small muted"><span class="math">A</span> = amplitude, <span class="math">φ</span> = fase.</p>
+        </div>
+        <div>
+          <h2>3) Exponenciais imaginárias</h2>
+          <div class="formula sm math">x(t) = C e<sup>&#8201;iω<sub>n</sub>t</sup> + D e<sup>&minus;iω<sub>n</sub>t</sup></div>
+          <p class="small">Pela <strong>fórmula de Euler</strong> (<span class="math">e<sup>&#8201;iθ</sup> = cos θ + i&nbsp;sen θ</span>), as três são a mesma coisa.</p>
+          <div class="where"><b>O deslocamento físico é real e oscilatório.</b> As constantes vêm das <b>condições iniciais</b> <span class="math">x(0)</span> e <span class="math"><span class="vel">x</span>(0)</span>.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. EXEMPLO: PUXAR E SOLTAR -->
+  <section class="slide" data-section="sem">
+    <div class="slide-inner">
+      <span class="kicker">Exemplo</span>
+      <h1>Exemplo simples: puxar e soltar</h1>
+      <div class="two tight">
+        <div>
+          <p>Puxamos o bloco para a direita até <span class="math">x = A</span> e <strong>soltamos do repouso</strong>. As condições iniciais são:</p>
+          <div class="formula math">x(0) = A &nbsp;&nbsp;&nbsp; <span class="vel">x</span>(0) = 0</div>
+          <p>Aplicando à solução geral, sobra só o cosseno:</p>
+          <div class="formula key math">x(t) = A cos(ω<sub>n</sub> t)</div>
+          <ul class="small">
+            <li>Em <span class="math">t = 0</span>: deslocamento máximo, velocidade nula.</li>
+            <li>A mola puxa o bloco de volta; ele passa pelo equilíbrio e vai ao outro lado.</li>
+            <li>A energia alterna entre <strong>potencial elástica</strong> e <strong>cinética</strong>, e o movimento se repete.</li>
+          </ul>
+        </div>
+        <div>
+          <figure>
+            <svg viewBox="0 0 580 215" role="img" aria-label="Gráfico de x(t)=A cos(ωn t) iniciando no máximo">
+              <line x1="44" y1="108" x2="572" y2="108" stroke="#9aa7b3" stroke-width="1.4"/>
+              <polygon points="572,108 563,104 563,112" fill="#9aa7b3"/>
+              <line x1="44" y1="200" x2="44" y2="18" stroke="#9aa7b3" stroke-width="1.4"/>
+              <polygon points="44,18 40,27 48,27" fill="#9aa7b3"/>
+              <text x="26" y="26" font-size="13" class="math" fill="#5d6b7a" font-style="italic">x</text>
+              <text x="562" y="126" font-size="13" class="math" fill="#5d6b7a" font-style="italic">t</text>
+              <!-- amplitude A -->
+              <line x1="44" y1="34" x2="52" y2="34" stroke="#c1452f" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="30" y="38" font-size="13" class="math" fill="#c1452f" font-style="italic">A</text>
+              <!-- período T -->
+              <line x1="52" y1="24" x2="298" y2="24" stroke="#5d6b7a" stroke-width="1"/>
+              <line x1="52" y1="20" x2="52" y2="28" stroke="#5d6b7a" stroke-width="1"/>
+              <line x1="298" y1="20" x2="298" y2="28" stroke="#5d6b7a" stroke-width="1"/>
+              <text x="168" y="18" font-size="12" class="math" fill="#5d6b7a" font-style="italic">T</text>
+              <!-- curva cosseno -->
+              <path d="M52 34 L56 34 L60 35 L64 37 L68 40 L72 43 L75 47 L79 51 L83 56 L87 62 L91 68 L95 74 L99 81 L103 88 L107 95 L111 103 L115 110 L118 118 L122 125 L126 132 L130 139 L134 145 L138 152 L142 157 L146 163 L150 167 L154 171 L158 175 L161 178 L165 180 L169 181 L173 182 L177 182 L181 181 L185 180 L189 177 L193 174 L197 171 L200 167 L204 162 L208 156 L212 151 L216 144 L220 138 L224 131 L228 124 L232 116 L236 109 L240 102 L243 94 L247 87 L251 80 L255 73 L259 67 L263 61 L267 56 L271 51 L275 46 L279 42 L283 39 L286 37 L290 35 L294 34 L298 34 L302 35 L306 36 L310 38 L314 40 L318 44 L322 48 L326 52 L329 57 L333 63 L337 69 L341 76 L345 82 L349 89 L353 97 L357 104 L361 111 L365 119 L369 126 L372 133 L376 140 L380 146 L384 153 L388 158 L392 163 L396 168 L400 172 L404 175 L408 178 L412 180 L415 181 L419 182 L423 182 L427 181 L431 179 L435 177 L439 174 L443 170 L447 166 L451 161 L454 155 L458 150 L462 143 L466 137 L470 130 L474 122 L478 115 L482 108 L486 100 L490 93 L494 86 L497 79 L501 72 L505 66 L509 60 L513 55 L517 50 L521 46 L525 42 L529 39 L533 37 L537 35 L540 34 L544 34 L548 35 L552 36 L556 38 L560 41" fill="none" stroke="var(--teal)" stroke-width="2.6"/>
+              <circle cx="52" cy="34" r="4.5" fill="var(--amber)"/>
+              <text x="60" y="50" font-size="11" fill="var(--amber)">solta (x=A, <tspan class="math" font-style="italic">v</tspan>=0)</text>
+            </svg>
+            <figcaption><span class="math">x(t) = A cos(ω<sub>n</sub> t)</span>: parte do máximo e oscila com amplitude constante.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. INTERPRETAÇÃO: ENERGIA -->
+  <section class="slide" data-section="sem">
+    <div class="slide-inner">
+      <span class="kicker">Interpretação</span>
+      <h1>Sem amortecimento: o movimento não para</h1>
+      <ul class="lead" style="list-style:none; padding-left:0;">
+        <li>▸ No modelo ideal <strong>sem atrito</strong>, nada dissipa energia: o bloco <strong>oscila para sempre</strong> com <strong>amplitude constante</strong>.</li>
+      </ul>
+      <div class="two top">
+        <div>
+          <ul>
+            <li>A <strong>energia mecânica se conserva</strong>.</li>
+            <li>No <strong>equilíbrio</strong>: velocidade máxima → toda <strong>cinética</strong>.</li>
+            <li>Nos <strong>extremos</strong>: velocidade nula → toda <strong>potencial elástica</strong>.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="where">
+            <b>É um caso-limite.</b> Na prática sempre há atrito, então a amplitude diminui com o tempo.
+            Esse é o próximo passo: o <b>oscilador amortecido</b>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. MODELO AMORTECIDO -->
+  <section class="slide" data-section="com">
+    <div class="slide-inner">
+      <span class="kicker">Oscilador amortecido</span>
+      <h1>Acrescentando o amortecimento viscoso</h1>
+      <div class="two tight">
+        <div>
+          <figure>
+            <svg viewBox="0 0 470 215" role="img" aria-label="Sistema massa-mola-amortecedor">
+              <line x1="28" y1="40" x2="28" y2="196" stroke="#33414f" stroke-width="3"/>
+              <g stroke="#9aa7b3" stroke-width="2">
+                <line x1="28" y1="44" x2="18" y2="54"/><line x1="28" y1="58" x2="18" y2="68"/>
+                <line x1="28" y1="72" x2="18" y2="82"/><line x1="28" y1="86" x2="18" y2="96"/>
+                <line x1="28" y1="100" x2="18" y2="110"/><line x1="28" y1="114" x2="18" y2="124"/>
+                <line x1="28" y1="128" x2="18" y2="138"/><line x1="28" y1="142" x2="18" y2="152"/>
+                <line x1="28" y1="156" x2="18" y2="166"/><line x1="28" y1="170" x2="18" y2="180"/>
+              </g>
+              <line x1="28" y1="196" x2="455" y2="196" stroke="#33414f" stroke-width="3"/>
+              <g stroke="#9aa7b3" stroke-width="2">
+                <line x1="42" y1="196" x2="32" y2="208"/><line x1="72" y1="196" x2="62" y2="208"/>
+                <line x1="102" y1="196" x2="92" y2="208"/><line x1="132" y1="196" x2="122" y2="208"/>
+                <line x1="162" y1="196" x2="152" y2="208"/><line x1="192" y1="196" x2="182" y2="208"/>
+                <line x1="222" y1="196" x2="212" y2="208"/><line x1="252" y1="196" x2="242" y2="208"/>
+                <line x1="282" y1="196" x2="272" y2="208"/><line x1="312" y1="196" x2="302" y2="208"/>
+                <line x1="342" y1="196" x2="332" y2="208"/><line x1="372" y1="196" x2="362" y2="208"/>
+                <line x1="402" y1="196" x2="392" y2="208"/><line x1="432" y1="196" x2="422" y2="208"/>
+              </g>
+              <path d="M28 84 H52 l8 -14 l16 28 l16 -28 l16 28 l16 -28 l8 14 H200"
+                    fill="none" stroke="var(--navy)" stroke-width="2.4"/>
+              <text x="118" y="58" class="math" font-size="18" fill="var(--navy)" font-style="italic">k</text>
+              <line x1="28" y1="150" x2="64" y2="150" stroke="#444" stroke-width="2.4"/>
+              <path d="M112 134 H64 V166 H112" fill="none" stroke="#444" stroke-width="2.4"/>
+              <line x1="92" y1="137" x2="92" y2="163" stroke="#444" stroke-width="5"/>
+              <line x1="92" y1="150" x2="200" y2="150" stroke="#444" stroke-width="2.4"/>
+              <text x="84" y="126" class="math" font-size="18" fill="#7a4b00" font-style="italic">c</text>
+              <line x1="243" y1="42" x2="243" y2="196" stroke="#c1452f" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <rect x="200" y="74" width="86" height="96" rx="4" fill="#cfe0ee" stroke="var(--blue)" stroke-width="2.2"/>
+              <text x="243" y="128" text-anchor="middle" class="math" font-size="22" fill="var(--navy)" font-style="italic">m</text>
+              <line x1="286" y1="60" x2="356" y2="60" stroke="#c1452f" stroke-width="1.8"/>
+              <polygon points="356,60 348,56 348,64" fill="#c1452f"/>
+              <text x="320" y="54" class="math" font-size="17" fill="#c1452f" font-style="italic">x</text>
+            </svg>
+            <figcaption>Massa-mola com <strong>amortecedor</strong> (coef. <span class="math">c</span>) — como um bloco imerso em fluido viscoso.</figcaption>
+          </figure>
+        </div>
+        <div>
+          <p>Na prática sempre há atrito. O <strong>amortecimento viscoso</strong> (óleo do amortecedor) gera uma força proporcional à <strong>velocidade</strong> e oposta a ela:</p>
+          <div class="formula key math">F<sub>d</sub> = &minus;c <span class="vel">x</span></div>
+          <ul class="small">
+            <li><span class="math"><strong>c</strong></span> — coef. de amortecimento viscoso (N·s/m).</li>
+            <li>O sinal negativo: a força <strong>sempre se opõe ao movimento</strong>.</li>
+            <li>Quanto maior <span class="math">c</span>, mais energia é dissipada por ciclo.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. NEWTON AMORTECIDO — revelação progressiva -->
+  <section class="slide" data-section="com">
+    <div class="slide-inner">
+      <span class="kicker">2ª Lei de Newton</span>
+      <h1>Equação do oscilador amortecido</h1>
+      <p class="small">Agora há <strong>duas</strong> forças horizontais — mola (<span class="math">&minus;kx</span>) e amortecimento (<span class="math">&minus;c<span class="vel">x</span></span>). Passo a passo (use <kbd>&rarr;</kbd>):</p>
+      <div class="two top">
+        <div>
+          <div class="formula step math" data-n="1">&Sigma;F<sub>x</sub> = m <span class="acc">x</span></div>
+          <div class="formula step math" data-n="2">&minus;k x &minus; c <span class="vel">x</span> = m <span class="acc">x</span></div>
+        </div>
+        <div>
+          <div class="formula step key math" data-n="3">m <span class="acc">x</span> + c <span class="vel">x</span> + k x = 0 <span class="eqn">Eq. 22.27*</span></div>
+          <div class="formula step key math" data-n="4"><span class="acc">x</span> + 2ζω<sub>n</sub><span class="vel">x</span> + ω<sub>n</sub><sup>2</sup> x = 0 <span class="note">forma padrão (ω<sub>n</sub> e ζ no próximo slide)</span></div>
+        </div>
+      </div>
+      <div class="where">Os três termos: <b>m<span class="acc">x</span></b> (inércia) · <b>c<span class="vel">x</span></b> (amortecimento, dissipa energia) · <b>k x</b> (restauração elástica). É a mesma EDO de antes com <b>um termo novo</b>.</div>
+    </div>
+  </section>
+
+  <!-- 13. FORMA PADRÃO -->
+  <section class="slide" data-section="com">
+    <div class="slide-inner">
+      <span class="kicker">Forma padrão</span>
+      <h1>Forma padrão do oscilador amortecido</h1>
+      <p>Partindo da equação de movimento e <strong>dividindo por <span class="math">m</span></strong>:</p>
+      <div class="two">
+        <div>
+          <div class="formula math">m <span class="acc">x</span> + c <span class="vel">x</span> + k x = 0</div>
+          <div class="formula math"><span class="acc">x</span> + <span class="frac"><span class="num">c</span><span class="den">m</span></span> <span class="vel">x</span> + <span class="frac"><span class="num">k</span><span class="den">m</span></span> x = 0</div>
+        </div>
+        <div>
+          <div class="formula key math"><span class="acc">x</span> + 2ζω<sub>n</sub> <span class="vel">x</span> + ω<sub>n</sub><sup>2</sup> x = 0</div>
+          <div class="where">Essa forma <b>separa a física em dois parâmetros</b>: a frequência natural <span class="math">ω<sub>n</sub></span> e a razão de amortecimento <span class="math">ζ</span>. Foi feita a identificação <span class="math"><span class="frac"><span class="num">k</span><span class="den">m</span></span> = ω<sub>n</sub><sup>2</sup></span> e <span class="math"><span class="frac"><span class="num">c</span><span class="den">m</span></span> = 2ζω<sub>n</sub></span>.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. PARÂMETROS -->
+  <section class="slide" data-section="com">
+    <div class="slide-inner">
+      <span class="kicker">Parâmetros</span>
+      <h1>Parâmetros que classificam o amortecimento</h1>
+      <div class="two top">
+        <div>
+          <div class="formula sm key math">ω<sub>n</sub> = <span class="sqrt"><span class="rad">k/m</span></span></div>
+          <div class="formula sm key math">c<sub>c</sub> = 2<span class="sqrt"><span class="rad">k m</span></span> = 2 m ω<sub>n</sub> <span class="eqn">Eq. 22.29*</span></div>
+          <div class="formula sm key math">ζ = <span class="frac"><span class="num">c</span><span class="den">c<sub>c</sub></span></span> = <span class="frac"><span class="num">c</span><span class="den">2<span class="sqrt"><span class="rad">k m</span></span></span></span></div>
+          <div class="formula sm math">m λ<sup>2</sup> + c λ + k = 0 <span class="eqn">Eq. 22.28*</span></div>
+        </div>
+        <div>
+          <ul>
+            <li><strong><span class="math">c<sub>c</sub></span> — amortecimento crítico:</strong> a fronteira entre oscilar e não oscilar.</li>
+            <li><strong><span class="math">ζ</span> — razão de amortecimento:</strong> número <strong>adimensional</strong> que <strong>classifica o movimento</strong>.</li>
+            <li>A <strong>equação característica</strong> (de <span class="math">x = e<sup>λt</sup></span>) explica por que surgem formas de solução diferentes — sem precisar da dedução completa.</li>
+          </ul>
+          <div class="where">Tudo se resume ao valor de <span class="math">ζ</span>: <b>&lt; 1</b> oscila · <b>= 1</b> crítico · <b>&gt; 1</b> lento.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. SUBAMORTECIDO -->
+  <section class="slide" data-section="com">
+    <div class="slide-inner">
+      <span class="kicker">Caso 1</span>
+      <h1><span class="pill sub">Subamortecido</span> &nbsp;oscila e decai</h1>
+      <div class="two tight">
+        <div>
+          <p><strong>Condição:</strong> <span class="math">0 &lt; ζ &lt; 1</span> (<span class="math">c &lt; c<sub>c</sub></span>). Raízes <strong>complexas</strong>.</p>
+          <div class="formula sm math">x(t) = e<sup>&minus;ζω<sub>n</sub>t</sup>[ C<sub>1</sub> cos(ω<sub>d</sub>t) + C<sub>2</sub> sen(ω<sub>d</sub>t) ] <span class="eqn">Eq. 22.32*</span></div>
+          <div class="formula sm key math">ω<sub>d</sub> = ω<sub>n</sub> <span class="sqrt"><span class="rad">1 &minus; ζ<sup>2</sup></span></span> <span class="eqn">Eq. 22.33*</span></div>
+          <ul class="small">
+            <li>Ainda <strong>oscila</strong>, mas a amplitude <strong>decai</strong> (envelope <span class="math">e<sup>&minus;ζω<sub>n</sub>t</sup></span>).</li>
+            <li>Oscila mais devagar que o ideal: <span class="math">ω<sub>d</sub> &lt; ω<sub>n</sub></span>.</li>
+          </ul>
+        </div>
+        <div>
+          <figure>
+            <svg viewBox="0 0 620 300" role="img" aria-label="Oscilação subamortecida decaindo dentro do envelope exponencial">
+              <line x1="55" y1="150" x2="610" y2="150" stroke="#9aa7b3" stroke-width="1.5"/>
+              <polygon points="610,150 600,145 600,155" fill="#9aa7b3"/>
+              <line x1="55" y1="290" x2="55" y2="20" stroke="#9aa7b3" stroke-width="1.5"/>
+              <polygon points="55,20 50,30 60,30" fill="#9aa7b3"/>
+              <text x="36" y="28" font-size="14" class="math" fill="#5d6b7a" font-style="italic">x</text>
+              <text x="600" y="170" font-size="14" class="math" fill="#5d6b7a" font-style="italic">t</text>
+              <path d="M55 30 L60 33 L64 35 L69 38 L73 40 L78 42 L82 45 L87 47 L91 49 L96 51 L100 53 L105 55 L110 57 L114 59 L119 61 L123 63 L128 65 L132 67 L137 69 L141 70 L146 72 L150 74 L155 75 L159 77 L164 79 L169 80 L173 82 L178 83 L182 84 L187 86 L191 87 L196 89 L200 90 L205 91 L209 92 L214 94 L219 95 L223 96 L228 97 L232 98 L237 99 L241 101 L246 102 L250 103 L255 104 L259 105 L264 106 L268 107 L273 107 L278 108 L282 109 L287 110 L291 111 L296 112 L300 113 L305 113 L309 114 L314 115 L318 116 L323 116 L328 117 L332 118 L337 119 L341 119 L346 120 L350 121 L355 121 L359 122 L364 122 L368 123 L373 124 L377 124 L382 125 L387 125 L391 126 L396 126 L400 127 L405 127 L409 128 L414 128 L418 129 L423 129 L427 130 L432 130 L437 130 L441 131 L446 131 L450 132 L455 132 L459 132 L464 133 L468 133 L473 134 L477 134 L482 134 L486 135 L491 135 L496 135 L500 136 L505 136 L509 136 L514 136 L518 137 L523 137 L527 137 L532 138 L536 138 L541 138 L546 138 L550 139 L555 139 L559 139 L564 139 L568 140 L573 140 L577 140 L582 140 L586 140 L591 141 L595 141 L600 141" fill="none" stroke="#9aa7b3" stroke-width="1.4" stroke-dasharray="6 5"/>
+              <path d="M55 270 L60 267 L64 265 L69 262 L73 260 L78 258 L82 255 L87 253 L91 251 L96 249 L100 247 L105 245 L110 243 L114 241 L119 239 L123 237 L128 235 L132 233 L137 231 L141 230 L146 228 L150 226 L155 225 L159 223 L164 221 L169 220 L173 218 L178 217 L182 216 L187 214 L191 213 L196 211 L200 210 L205 209 L209 208 L214 206 L219 205 L223 204 L228 203 L232 202 L237 201 L241 199 L246 198 L250 197 L255 196 L259 195 L264 194 L268 193 L273 193 L278 192 L282 191 L287 190 L291 189 L296 188 L300 187 L305 187 L309 186 L314 185 L318 184 L323 184 L328 183 L332 182 L337 181 L341 181 L346 180 L350 179 L355 179 L359 178 L364 178 L368 177 L373 176 L377 176 L382 175 L387 175 L391 174 L396 174 L400 173 L405 173 L409 172 L414 172 L418 171 L423 171 L427 170 L432 170 L437 170 L441 169 L446 169 L450 168 L455 168 L459 168 L464 167 L468 167 L473 166 L477 166 L482 166 L486 165 L491 165 L496 165 L500 164 L505 164 L509 164 L514 164 L518 163 L523 163 L527 163 L532 162 L536 162 L541 162 L546 162 L550 161 L555 161 L559 161 L564 161 L568 160 L573 160 L577 160 L582 160 L586 160 L591 159 L595 159 L600 159" fill="none" stroke="#9aa7b3" stroke-width="1.4" stroke-dasharray="6 5"/>
+              <path d="M55 30 L60 32 L64 37 L69 46 L73 58 L78 72 L82 88 L87 106 L91 124 L96 142 L100 159 L105 176 L110 191 L114 204 L119 215 L123 223 L128 229 L132 232 L137 232 L141 229 L146 225 L150 218 L155 209 L159 199 L164 187 L169 175 L173 163 L178 151 L182 139 L187 128 L191 118 L196 110 L200 103 L205 98 L209 95 L214 94 L219 94 L223 97 L228 101 L232 106 L237 113 L241 120 L246 128 L250 136 L255 145 L259 153 L264 161 L268 168 L273 174 L278 180 L282 184 L287 186 L291 188 L296 188 L300 187 L305 185 L309 182 L314 178 L318 174 L323 168 L328 163 L332 157 L337 151 L341 146 L346 140 L350 136 L355 132 L359 129 L364 126 L368 124 L373 124 L377 124 L382 125 L387 127 L391 129 L396 132 L400 135 L405 139 L409 143 L414 147 L418 151 L423 155 L427 158 L432 161 L437 163 L441 165 L446 167 L450 168 L455 168 L459 168 L464 167 L468 165 L473 164 L477 161 L482 159 L486 156 L491 154 L496 151 L500 148 L505 146 L509 144 L514 142 L518 140 L523 139 L527 138 L532 138 L536 138 L541 138 L546 139 L550 140 L555 141 L559 143 L564 145 L568 146 L573 148 L577 150 L582 152 L586 153 L591 155 L595 156 L600 157" fill="none" stroke="var(--teal)" stroke-width="2.6"/>
+              <text x="300" y="44" font-size="13" fill="#9aa7b3" class="math">± D e<tspan dy="-5" font-size="9">&minus;ζω&#8345;t</tspan></text>
+            </svg>
+            <figcaption>A oscilação fica “presa” no envelope <span class="math">±D&#8201;e<sup>&minus;ζω<sub>n</sub>t</sup></span>, que encolhe com o tempo.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. CRITICAMENTE AMORTECIDO -->
+  <section class="slide" data-section="com">
+    <div class="slide-inner">
+      <span class="kicker">Caso 2</span>
+      <h1><span class="pill cri">Criticamente amortecido</span> &nbsp;volta mais rápido</h1>
+      <div class="two">
+        <div>
+          <p><strong>Condição:</strong> <span class="math">ζ = 1</span> (<span class="math">c = c<sub>c</sub></span>). Raízes <strong>reais e iguais</strong> (<span class="math">λ<sub>1</sub> = λ<sub>2</sub> = &minus;ω<sub>n</sub></span>).</p>
+          <div class="formula math">x(t) = ( C<sub>1</sub> + C<sub>2</sub> t ) e<sup>&minus;ω<sub>n</sub>t</sup> <span class="eqn">Eq. 22.31*</span></div>
+          <ul>
+            <li><strong>Não oscila</strong> — retorna direto ao equilíbrio.</li>
+            <li>É o <strong>retorno mais rápido sem ultrapassar</strong> (sem “overshoot”).</li>
+            <li>Menor <span class="math">c</span> que elimina a oscilação → frequente <strong>meta de projeto</strong>.</li>
+          </ul>
+        </div>
+        <div>
+          <figure>
+            <svg viewBox="0 0 360 200" role="img" aria-label="Retorno crítico ao equilíbrio sem oscilar">
+              <line x1="40" y1="150" x2="350" y2="150" stroke="#9aa7b3" stroke-width="1.4"/>
+              <line x1="40" y1="180" x2="40" y2="20" stroke="#9aa7b3" stroke-width="1.4"/>
+              <text x="24" y="30" font-size="12" class="math" fill="#5d6b7a" font-style="italic">x</text>
+              <text x="338" y="168" font-size="12" class="math" fill="#5d6b7a" font-style="italic">t</text>
+              <path d="M45 38 L49 40 L53 43 L58 49 L62 55 L66 62 L70 70 L74 77 L78 84 L83 90 L87 96 L91 102 L95 107 L99 112 L103 117 L108 121 L112 124 L116 127 L120 130 L124 133 L128 135 L133 137 L137 138 L141 140 L145 141 L149 142 L153 143 L158 144 L162 145 L166 146 L170 146 L174 147 L178 147 L183 148 L187 148 L191 148 L195 148 L199 149 L203 149 L208 149 L212 149 L216 149 L220 149 L224 149 L228 150 L233 150 L237 150 L241 150 L245 150 L249 150 L253 150 L258 150 L262 150 L266 150 L270 150 L274 150 L278 150 L283 150 L287 150 L291 150 L295 150 L299 150 L303 150 L308 150 L312 150 L316 150 L320 150 L324 150 L328 150 L333 150 L337 150 L341 150 L345 150" fill="none" stroke="var(--amber)" stroke-width="2.8"/>
+            </svg>
+            <figcaption>Retorno suave e direto, sem cruzar o equilíbrio.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17. SUPERAMORTECIDO -->
+  <section class="slide" data-section="com">
+    <div class="slide-inner">
+      <span class="kicker">Caso 3</span>
+      <h1><span class="pill sup">Superamortecido</span> &nbsp;volta devagar</h1>
+      <div class="two">
+        <div>
+          <p><strong>Condição:</strong> <span class="math">ζ &gt; 1</span> (<span class="math">c &gt; c<sub>c</sub></span>). Raízes <strong>reais e distintas</strong> (negativas).</p>
+          <div class="formula math">x(t) = C<sub>1</sub> e<sup>&#8201;r<sub>1</sub>t</sup> + C<sub>2</sub> e<sup>&#8201;r<sub>2</sub>t</sup> <span class="eqn">Eq. 22.30*</span></div>
+          <div class="formula math">r<sub>1</sub>, r<sub>2</sub> = &minus;ω<sub>n</sub>( ζ ± <span class="sqrt"><span class="rad">ζ<sup>2</sup> &minus; 1</span></span> )</div>
+          <ul class="small">
+            <li><strong>Não oscila</strong> — soma de duas exponenciais decrescentes.</li>
+            <li>Retorna <strong>lentamente</strong>, “se arrastando”.</li>
+            <li>Amortecimento <strong>em excesso</strong> deixa o sistema lento e pouco responsivo.</li>
+          </ul>
+        </div>
+        <div>
+          <figure>
+            <svg viewBox="0 0 360 200" role="img" aria-label="Retorno lento ao equilíbrio sem oscilar">
+              <line x1="40" y1="150" x2="350" y2="150" stroke="#9aa7b3" stroke-width="1.4"/>
+              <line x1="40" y1="180" x2="40" y2="20" stroke="#9aa7b3" stroke-width="1.4"/>
+              <text x="24" y="30" font-size="12" class="math" fill="#5d6b7a" font-style="italic">x</text>
+              <text x="338" y="168" font-size="12" class="math" fill="#5d6b7a" font-style="italic">t</text>
+              <path d="M45 38 L49 40 L53 43 L58 49 L62 55 L66 62 L70 70 L74 77 L78 84 L83 90 L87 96 L91 102 L95 107 L99 112 L103 117 L108 121 L112 124 L116 127 L120 130 L124 133 L128 135 L133 137 L137 138 L141 140 L145 141 L149 142 L153 143 L158 144 L162 145 L166 146 L170 146 L174 147 L178 147 L183 148 L187 148 L191 148 L195 148 L199 149 L203 149 L208 149 L212 149 L216 149 L220 149 L224 149 L228 150 L233 150 L237 150 L241 150 L245 150 L249 150 L253 150 L258 150 L262 150 L266 150 L270 150 L274 150 L278 150 L283 150 L287 150 L291 150 L295 150 L299 150 L303 150 L308 150 L312 150 L316 150 L320 150 L324 150 L328 150 L333 150 L337 150 L341 150 L345 150" fill="none" stroke="#c9b48a" stroke-width="1.6" stroke-dasharray="5 5"/>
+              <path d="M45 38 L49 39 L53 42 L58 45 L62 49 L66 53 L70 56 L74 59 L78 63 L83 66 L87 69 L91 72 L95 74 L99 77 L103 80 L108 82 L112 85 L116 87 L120 89 L124 91 L128 94 L133 96 L137 98 L141 99 L145 101 L149 103 L153 105 L158 106 L162 108 L166 109 L170 111 L174 112 L178 114 L183 115 L187 116 L191 117 L195 119 L199 120 L203 121 L208 122 L212 123 L216 124 L220 125 L224 126 L228 127 L233 127 L237 128 L241 129 L245 130 L249 130 L253 131 L258 132 L262 132 L266 133 L270 134 L274 134 L278 135 L283 135 L287 136 L291 136 L295 137 L299 137 L303 138 L308 138 L312 139 L316 139 L320 139 L324 140 L328 140 L333 141 L337 141 L341 141 L345 142" fill="none" stroke="var(--purple)" stroke-width="2.8"/>
+              <text x="250" y="120" font-size="11" fill="var(--purple)">super</text>
+              <text x="150" y="92" font-size="10" fill="#a9925f">crítico</text>
+            </svg>
+            <figcaption>Comparado ao crítico (tracejado), leva mais tempo para retornar.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18. TABELA COMPARATIVA -->
+  <section class="slide" data-section="comp">
+    <div class="slide-inner">
+      <span class="kicker">Comparação</span>
+      <h1>Tabela comparativa dos regimes</h1>
+      <table>
+        <thead>
+          <tr><th>Tipo</th><th>Condição</th><th>Oscila?</th><th>Comportamento prático</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill nd">Não amortecido</span></td>
+            <td class="math">ζ = 0</td>
+            <td><span class="yes">Sim, sempre</span></td>
+            <td>Amplitude constante (modelo ideal, não existe na prática).</td>
+          </tr>
+          <tr>
+            <td><span class="pill sub">Subamortecido</span></td>
+            <td class="math">0 &lt; ζ &lt; 1</td>
+            <td><span class="yes">Sim</span>, decaindo</td>
+            <td>Oscila e perde amplitude; volta com algumas idas e voltas.</td>
+          </tr>
+          <tr>
+            <td><span class="pill cri">Crítico</span></td>
+            <td class="math">ζ = 1</td>
+            <td><span class="no">Não</span></td>
+            <td>Retorno <strong>mais rápido</strong> ao equilíbrio, sem ultrapassar.</td>
+          </tr>
+          <tr>
+            <td><span class="pill sup">Superamortecido</span></td>
+            <td class="math">ζ &gt; 1</td>
+            <td><span class="no">Não</span></td>
+            <td>Retorno lento; sistema “arrastado” e pouco responsivo.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="where"><b>Regra de ouro:</b> <span class="math">ζ &lt; 1</span> oscila · <span class="math">ζ = 1</span> crítico · <span class="math">ζ &gt; 1</span> não oscila. Tudo depende de um único número, <span class="math">ζ = c/c<sub>c</sub></span>.</div>
+    </div>
+  </section>
+
+  <!-- 19. GRÁFICO COMPARATIVO -->
+  <section class="slide" data-section="comp">
+    <div class="slide-inner">
+      <span class="kicker">Comparação</span>
+      <h1>Gráfico comparativo dos regimes</h1>
+      <figure style="max-width:560px; margin:2px auto;">
+        <svg viewBox="0 0 620 320" role="img" aria-label="Comparação dos quatro regimes de amortecimento">
+          <line x1="50" y1="160" x2="612" y2="160" stroke="#9aa7b3" stroke-width="1.5"/>
+          <polygon points="612,160 602,155 602,165" fill="#9aa7b3"/>
+          <line x1="55" y1="305" x2="55" y2="26" stroke="#9aa7b3" stroke-width="1.5"/>
+          <polygon points="55,26 50,36 60,36" fill="#9aa7b3"/>
+          <text x="34" y="34" font-size="14" class="math" fill="#5d6b7a" font-style="italic">x</text>
+          <text x="602" y="180" font-size="14" class="math" fill="#5d6b7a" font-style="italic">t</text>
+          <path d="M55 50 L60 52 L65 57 L70 66 L75 77 L80 92 L85 108 L90 126 L95 146 L100 165 L105 185 L110 204 L114 221 L119 237 L124 249 L129 259 L134 266 L139 270 L144 269 L149 266 L154 259 L159 248 L164 235 L169 220 L174 202 L179 183 L184 164 L189 144 L194 125 L199 107 L204 90 L209 76 L214 65 L219 56 L223 51 L228 50 L233 52 L238 58 L243 67 L248 79 L253 93 L258 110 L263 128 L268 147 L273 167 L278 187 L283 205 L288 223 L293 238 L298 250 L303 260 L308 267 L313 270 L318 269 L323 265 L328 258 L332 247 L337 234 L342 218 L347 200 L352 181 L357 162 L362 142 L367 123 L372 105 L377 89 L382 75 L387 64 L392 56 L397 51 L402 50 L407 53 L412 58 L417 68 L422 80 L427 95 L432 111 L437 130 L441 149 L446 169 L451 189 L456 207 L461 224 L466 239 L471 252 L476 261 L481 267 L486 270 L491 269 L496 265 L501 257 L506 246 L511 232 L516 216 L521 199 L526 180 L531 160 L536 140 L541 121 L546 103 L550 87 L555 74 L560 63 L565 55 L570 51 L575 50 L580 53 L585 59 L590 69 L595 81 L600 96" fill="none" stroke="var(--blue)" stroke-width="2" opacity=".95"/>
+          <path d="M55 50 L60 52 L65 57 L70 65 L75 76 L80 89 L85 104 L90 119 L95 136 L100 152 L105 169 L110 184 L114 197 L119 209 L124 219 L129 227 L134 232 L139 235 L144 235 L149 233 L154 228 L159 222 L164 214 L169 205 L174 194 L179 183 L184 172 L189 160 L194 150 L199 140 L204 131 L209 123 L214 117 L219 112 L223 110 L228 109 L233 109 L238 111 L243 115 L248 120 L253 126 L258 132 L263 140 L268 147 L273 155 L278 163 L283 170 L288 177 L293 182 L298 187 L303 191 L308 193 L313 195 L318 195 L323 194 L328 192 L332 190 L337 186 L342 182 L347 177 L352 172 L357 166 L362 161 L367 156 L372 151 L377 147 L382 143 L387 140 L392 138 L397 137 L402 136 L407 136 L412 137 L417 139 L422 141 L427 143 L432 147 L437 150 L441 154 L446 157 L451 161 L456 164 L461 167 L466 170 L471 172 L476 174 L481 175 L486 176 L491 176 L496 176 L501 175 L506 174 L511 172 L516 170 L521 168 L526 166 L531 163 L536 161 L541 158 L546 156 L550 154 L555 152 L560 151 L565 150 L570 149 L575 149 L580 149 L585 149 L590 150 L595 151 L600 152" fill="none" stroke="var(--teal)" stroke-width="2.4"/>
+          <path d="M55 50 L60 52 L65 56 L70 61 L75 68 L80 75 L85 82 L90 89 L95 96 L100 103 L105 109 L110 115 L114 120 L119 125 L124 129 L129 133 L134 136 L139 139 L144 142 L149 144 L154 146 L159 148 L164 150 L169 151 L174 152 L179 153 L184 154 L189 155 L194 156 L199 156 L204 157 L209 157 L214 158 L219 158 L223 158 L228 159 L233 159 L238 159 L243 159 L248 159 L253 159 L258 159 L263 160 L268 160 L273 160 L278 160 L283 160 L288 160 L293 160 L298 160 L303 160 L308 160 L313 160 L318 160 L323 160 L328 160 L332 160 L337 160 L342 160 L347 160 L352 160 L357 160 L362 160 L367 160 L372 160 L377 160 L382 160 L387 160 L392 160 L397 160 L402 160 L407 160 L412 160 L417 160 L422 160 L427 160 L432 160 L437 160 L441 160 L446 160 L451 160 L456 160 L461 160 L466 160 L471 160 L476 160 L481 160 L486 160 L491 160 L496 160 L501 160 L506 160 L511 160 L516 160 L521 160 L526 160 L531 160 L536 160 L541 160 L546 160 L550 160 L555 160 L560 160 L565 160 L570 160 L575 160 L580 160 L585 160 L590 160 L595 160 L600 160" fill="none" stroke="var(--amber)" stroke-width="2.4"/>
+          <path d="M55 50 L60 51 L65 54 L70 58 L75 61 L80 65 L85 68 L90 72 L95 75 L100 78 L105 81 L110 84 L114 87 L119 89 L124 92 L129 95 L134 97 L139 99 L144 102 L149 104 L154 106 L159 108 L164 110 L169 112 L174 113 L179 115 L184 117 L189 118 L194 120 L199 121 L204 123 L209 124 L214 125 L219 127 L223 128 L228 129 L233 130 L238 131 L243 132 L248 133 L253 134 L258 135 L263 136 L268 137 L273 138 L278 139 L283 140 L288 140 L293 141 L298 142 L303 142 L308 143 L313 144 L318 144 L323 145 L328 145 L332 146 L337 146 L342 147 L347 147 L352 148 L357 148 L362 149 L367 149 L372 150 L377 150 L382 150 L387 151 L392 151 L397 151 L402 152 L407 152 L412 152 L417 153 L422 153 L427 153 L432 153 L437 154 L441 154 L446 154 L451 154 L456 155 L461 155 L466 155 L471 155 L476 155 L481 155 L486 156 L491 156 L496 156 L501 156 L506 156 L511 156 L516 157 L521 157 L526 157 L531 157 L536 157 L541 157 L546 157 L550 157 L555 157 L560 158 L565 158 L570 158 L575 158 L580 158 L585 158 L590 158 L595 158 L600 158" fill="none" stroke="var(--purple)" stroke-width="2.4"/>
+        </svg>
+        <div class="legend">
+          <span><i style="background:var(--blue)"></i> Não amortecido (ζ = 0)</span>
+          <span><i style="background:var(--teal)"></i> Subamortecido (0 &lt; ζ &lt; 1)</span>
+          <span><i style="background:var(--amber)"></i> Crítico (ζ = 1)</span>
+          <span><i style="background:var(--purple)"></i> Superamortecido (ζ &gt; 1)</span>
+        </div>
+      </figure>
+      <div class="where">Todos partem do <b>mesmo deslocamento inicial</b>. O <b>azul</b> oscila para sempre; o <b>verde</b> oscila decaindo; o <b>laranja</b> (crítico) volta mais rápido sem oscilar; o <b>roxo</b> volta, porém devagar.</div>
+    </div>
+  </section>
+
+  <!-- 20. APLICAÇÃO -->
+  <section class="slide" data-section="app">
+    <div class="slide-inner">
+      <span class="kicker">Aplicação real</span>
+      <h1>Amortecedores de carros e motos</h1>
+      <div class="two">
+        <div>
+          <p>A suspensão é um sistema massa-mola-amortecedor: a <strong>mola</strong> sustenta o veículo e o <strong>amortecedor</strong> (cilindro com óleo) <strong>dissipa a energia</strong> após cada buraco ou lombada.</p>
+          <ul>
+            <li><strong>Amortecimento de menos</strong> (muito subamortecido): o carro fica <strong>“flutuando”</strong>, balançando — desconfortável e inseguro (perde aderência).</li>
+            <li><strong>Amortecimento de mais</strong> (superamortecido): suspensão <strong>“dura”</strong>, lenta, transmite cada solavanco.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="where">
+            <b>Comportamento desejado (modelo ideal):</b> retornar rapidamente ao equilíbrio sem oscilar excessivamente — associado ao <b>amortecimento crítico</b> (<span class="math">ζ = 1</span>).
+          </div>
+          <div class="where">
+            <b>Na prática:</b> o projeto busca um comportamento <b>próximo do crítico ou levemente subamortecido</b>, equilibrando conforto, estabilidade e aderência (depende de pneus, geometria da suspensão e tipo de via).
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 21. RESUMO -->
+  <section class="slide" data-section="fim">
+    <div class="slide-inner">
+      <span class="kicker">Resumo</span>
+      <h1>O que levamos deste seminário</h1>
+      <div class="two top">
+        <div>
+          <h2>Oscilador harmônico (sem amortecimento)</h2>
+          <div class="formula sm math">m <span class="acc">x</span> + k x = 0 &nbsp;→&nbsp; <span class="acc">x</span> + ω<sub>n</sub><sup>2</sup>x = 0</div>
+          <div class="formula sm math">x = A cos(ω<sub>n</sub>t &minus; φ), &nbsp; ω<sub>n</sub> = <span class="sqrt"><span class="rad">k/m</span></span></div>
+          <p class="small">Oscila para sempre; amplitude constante; <span class="math">T = 2π/ω<sub>n</sub></span>.</p>
+        </div>
+        <div>
+          <h2>Oscilador amortecido</h2>
+          <div class="formula sm math">m <span class="acc">x</span> + c <span class="vel">x</span> + k x = 0 &nbsp;→&nbsp; <span class="acc">x</span> + 2ζω<sub>n</sub><span class="vel">x</span> + ω<sub>n</sub><sup>2</sup>x = 0</div>
+          <ul class="small">
+            <li><span class="pill sub">Sub</span> <span class="math">0&lt;ζ&lt;1</span>: oscila e decai.</li>
+            <li><span class="pill cri">Crítico</span> <span class="math">ζ=1</span>: retorno mais rápido, sem oscilar.</li>
+            <li><span class="pill sup">Super</span> <span class="math">ζ&gt;1</span>: retorno lento, sem oscilar.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="where"><b>Aplicação:</b> amortecedores buscam o comportamento <b>perto do crítico</b> — dissipar energia e estabilizar rápido, sem oscilação excessiva.</div>
+    </div>
+  </section>
+
+  <!-- 22. REFERÊNCIAS -->
+  <section class="slide" data-section="fim">
+    <div class="slide-inner">
+      <span class="kicker">Encerramento</span>
+      <h1>Obrigado! &nbsp;Perguntas?</h1>
+      <p class="lead">Dúvidas e discussão são bem-vindas.</p>
+      <h2>Referências</h2>
+      <ul class="small">
+        <li><strong>HIBBELER, R. C.</strong> <em>Dinâmica: Mecânica para Engenharia.</em> Capítulo 22 — “Vibrações”:
+          <ul>
+            <li>Seção 22.1 — <em>Vibração livre não amortecida</em> (pp. 575&ndash;580): Eqs. 22.1&ndash;22.16.</li>
+            <li>Seção 22.4 — <em>Vibração livre amortecida viscosa</em> (pp. 595&ndash;597): Eqs. 22.27&ndash;22.34; Fig. 22.16.</li>
+            <li><em>Revisão do Capítulo</em> (pp. 607&ndash;608): casos de amortecimento e <span class="math">c<sub>c</sub> = 2mω<sub>n</sub></span>.</li>
+          </ul>
+        </li>
+        <li>Arquivos de apoio (fotos do capítulo): <code>cap22_part1.pdf</code> e <code>cap22_part2.pdf</code>.</li>
+      </ul>
+      <p class="small muted">* As numerações de equação (Eq. 22.x) e as páginas referem-se à edição brasileira do Hibbeler usada como fonte. O livro adota <span class="math">τ</span> para o período; aqui usamos <span class="math">T</span>. As fórmulas foram reescritas com palavras próprias, sem cópia de trechos longos.</p>
+    </div>
+  </section>
+
+</main>
+
+<div class="hud">
+  <button id="prev" aria-label="Anterior">&#8249;</button>
+  <span id="counter">1 / 22</span>
+  <button id="next" aria-label="Próximo">&#8250;</button>
+</div>
+<div class="kbd-hint">
+  <kbd>&rarr;</kbd>/<kbd>Espaço</kbd> avança (revela equações) · <kbd>&larr;</kbd> volta · <kbd>Home</kbd>/<kbd>End</kbd> · <kbd>Ctrl</kbd>+<kbd>P</kbd> imprimir
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var bar = document.getElementById('bar');
+  var counter = document.getElementById('counter');
+  var current = 0;
+  var stepShown = 0;
+
+  // ---- roteiro/roadmap injetado em cada slide com data-section ----
+  var SECTIONS = [
+    ['conceito','Conceito'],
+    ['sem','Sem amortecimento'],
+    ['com','Com amortecimento'],
+    ['comp','Comparação'],
+    ['app','Aplicação'],
+    ['fim','Conclusão']
+  ];
+  slides.forEach(function (s) {
+    var sec = s.getAttribute('data-section');
+    if (!sec) return;
+    var inner = s.querySelector('.slide-inner');
+    if (!inner) return;
+    var nav = document.createElement('div');
+    nav.className = 'roadmap';
+    nav.setAttribute('aria-hidden', 'true');
+    var html = '';
+    for (var i = 0; i < SECTIONS.length; i++) {
+      if (i) html += '<i>›</i>';
+      html += '<span class="' + (SECTIONS[i][0] === sec ? 'on' : '') + '">' + SECTIONS[i][1] + '</span>';
+    }
+    nav.innerHTML = html;
+    inner.insertBefore(nav, inner.firstChild);
+  });
+
+  function clamp(n){ return Math.max(0, Math.min(slides.length - 1, n)); }
+  function stepsOf(i){ return slides[i].querySelectorAll('.formula.step'); }
+
+  function setSteps(mode) {
+    var st = stepsOf(current);
+    stepShown = (st.length === 0) ? 0 : (mode === 'first' ? 1 : st.length);
+    for (var i = 0; i < st.length; i++) st[i].classList.toggle('on', i < stepShown);
+  }
+
+  function show(n, mode) {
+    current = clamp(n);
+    for (var i = 0; i < slides.length; i++) slides[i].classList.toggle('active', i === current);
+    var pct = slides.length > 1 ? (current / (slides.length - 1)) * 100 : 100;
+    bar.style.width = pct + '%';
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+    if (location.hash !== '#' + (current + 1)) history.replaceState(null, '', '#' + (current + 1));
+    window.scrollTo(0, 0);
+    setSteps(mode || 'all');
+  }
+
+  function next() {
+    var st = stepsOf(current);
+    if (stepShown > 0 && stepShown < st.length) {
+      st[stepShown].classList.add('on');
+      stepShown++;
+    } else {
+      show(current + 1, 'first');
+    }
+  }
+  function prev() {
+    if (stepShown > 1) {
+      stepShown--;
+      stepsOf(current)[stepShown].classList.remove('on');
+    } else {
+      show(current - 1, 'all');
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    switch (e.key) {
+      case 'ArrowRight': case ' ': case 'Spacebar': case 'PageDown':
+        e.preventDefault(); next(); break;
+      case 'ArrowLeft': case 'PageUp':
+        e.preventDefault(); prev(); break;
+      case 'Home':
+        e.preventDefault(); show(0, 'all'); break;
+      case 'End':
+        e.preventDefault(); show(slides.length - 1, 'all'); break;
+    }
+  });
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+
+  // toque (swipe)
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+    x0 = null;
+  }, {passive:true});
+
+  var start = parseInt((location.hash || '').replace('#', ''), 10);
+  show(isNaN(start) ? 0 : start - 1, 'all');
+})();
+</script>
+</body>
+</html>
